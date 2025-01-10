@@ -1,10 +1,16 @@
 from django.shortcuts import render
-from django.http import JsonResponse
+from django.http import JsonResponse ,HttpResponse
+from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 import requests
 import json
 import docker
 import os
+from .models import CustomUser,DEPLOYMENTS
+from django.shortcuts import render, redirect
+from .forms import CustomUserCreationForm
+from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth.forms import AuthenticationForm
 
 @csrf_exempt
 def run(request):
@@ -13,19 +19,26 @@ def run(request):
             # Parse the JSON request body
             body = json.loads(request.body)
             github_url = body.get("githubUrl", None)
-            docker_user = body.get("dockerUser", None)
-            docker_pass = body.get("dockerPass", None)
-            image_name = body.get("imageName", None)
-            cmd = body.get("cmd", None)
-            env_content = body.get("env_content", "")
-        
+            docker_user = os.getenv("DOCKER_USERNAME")
+            docker_pass = os.getenv("DOCKER_PASSWORD")
+            image_name = os.getenv("IMAGE_NAME")
+            cmd = os.getenv("CMD")
+            env_content = os.getenv("ENV_CONTENT", "")
+            name=body.get('name')
+            user_uid = body.get('user_id')
 
             # Validate required parameters
-            if not all([github_url, docker_user, docker_pass, image_name]):
+            if not all([github_url, docker_user, docker_pass, image_name,name,user_uid]):
                 return JsonResponse({
                     "status": "error",
-                    "message": "Missing required parameters (githubUrl, dockerUser, dockerPass, imageName)."
+                    "message": "Missing required parameters (githubUrl, dockerUser, dockerPass, imageName, name, user_id)."
                 })
+
+            try:
+                user = CustomUser.objects.get(uid=user_uid)
+            except CustomUser.DoesNotExist:
+                return JsonResponse({'error': 'User not found'}, status=404)
+            
 
             # Environment variables
             env_vars = {
@@ -82,6 +95,9 @@ def run(request):
                 print(response.json())
             except Exception as e:
                 print(f"Failed to hit webhook URL: {str(e)}")
+            
+            deployment = DEPLOYMENTS.objects.create(name=name, gitURL=github_url, status='READY', user=user)
+
 
             return JsonResponse({
                 "status": "success",
@@ -101,3 +117,53 @@ def run(request):
         "status": "error",
         "message": "Invalid request method. Use POST."
     })
+
+def register(request):
+    if request.method == 'POST':
+        form = CustomUserCreationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('login')
+    else:
+        form = CustomUserCreationForm()
+    return render(request, 'register.html', {'form': form})
+
+def login_user(request):
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            return redirect('home')
+    else:
+        form = AuthenticationForm()
+    return render(request, 'login.html', {'form': form})
+
+def logout_user(request):
+    logout(request)
+    return redirect('login')
+
+def GetMyDeploys(request):
+    if request.method == 'GET':
+        user_id = request.GET.get('user_id')
+        if not user_id:
+            return JsonResponse({"error": "User ID is required"}, status=400)
+
+        try:
+            deploy_data = DEPLOYMENTS.objects.filter(user__uid=user_id, status="READY")
+            if not deploy_data.exists():
+                return JsonResponse({"message": "No Deployed Projects Found"}, status=404)
+
+            deployments = [
+                {
+                    "name": deployment.name,
+                    "gitURL": deployment.gitURL,
+                    "status": deployment.status,
+                    "user": deployment.user.uid
+                }
+                for deployment in deploy_data
+            ]
+
+            return JsonResponse(deployments, safe=False, status=200)
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
