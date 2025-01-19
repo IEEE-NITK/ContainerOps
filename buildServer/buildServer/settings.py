@@ -137,8 +137,4 @@ STATIC_URL = 'static/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-<<<<<<< HEAD
-AUTH_USER_MODEL = 'api.CustomUser'  # Replace 'myapp' with your app name
-=======
 AUTH_USER_MODEL= 'api.User'
->>>>>>> a603d17befe95c2eb45876c5baf2da799977ae67
