@@ -28,13 +28,6 @@ class User(AbstractBaseUser):
         return self.username
 
 
-class RepoData(models.Model):
-    username = models.CharField(max_length=200)
-    git_url = models.URLField(blank=False)
-    
-    def __str__(self):
-        return self.username
-    
 class Deployments(models.Model):
     class StatusChoices(models.TextChoices):
         READY = "ready"
@@ -42,13 +35,15 @@ class Deployments(models.Model):
         FAILED = "failed"
         DEPLOYED = "deployed"
      
-    git_repo = models.ForeignKey(RepoData, on_delete=models.CASCADE)
+    username = models.CharField(max_length=200)
+    git_url = models.URLField(blank=False)
     branch= models.CharField(max_length=100, default='main')
     deployed_domain = models.URLField(blank=True, null=False)
-   
+    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+    container_id = models.CharField(blank=True,null=False)
+    port= models.CharField(blank=True, null=False)
     status = models.CharField(
         max_length=20,
         choices = StatusChoices.choices,
@@ -60,7 +55,7 @@ class Deployments(models.Model):
     def __str__(self):
         deployment_details=[
             f"Deployment by {self.user.username} | "
-            f"Repo: {self.git_repo} | "
+            f"GIT_URL: {self.git_URL} | "
             f"Branch: {self.branch} | "
             f"Status: {self.status} | "   
         ]
@@ -68,7 +63,7 @@ class Deployments(models.Model):
         if(self.status=="deployed"):
             deployment_details.append(f"Domain: {self.deployed_domain} |")
 
-        return deployment_details
+        return "".join(deployment_details) 
 
 
 

@@ -10,4 +10,5 @@ urlpatterns = [
     path('logout/', views.logout_user, name="logout"),
     path('fetch_giturl/', views.fetch_giturl, name='fetch_giturl'),
     path('deploy/', views.run, name='deploy'),
+    path('list_deployments/', views.list_deployments, name='list_deployments'),
 ]

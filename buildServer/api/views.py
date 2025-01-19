@@ -9,7 +9,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from .forms import SignupForm
-from .models import User
+from .models import User, Deployments
 
 
 def login_user(request):
@@ -53,6 +53,11 @@ def logout_user(request):
     logout(request)
     return redirect('/')
 
+@login_required
+def list_deployments(request):
+    deployments = Deployments.objects.all()
+    return render(request, 'list_repos.html', {'deployments': deployments})
+
 def run(request):
     if request.method == "POST":
         try:
@@ -63,6 +68,7 @@ def run(request):
                
             else:
                 github_url = request.POST.get("githubUrl")
+                cmd = request.POST.get("cmd")
                 user = request.user
                 username = user.username
                 user_uid = user.uid
@@ -71,7 +77,7 @@ def run(request):
             docker_user = os.getenv("DOCKER_USERNAME")
             docker_pass = os.getenv("DOCKER_PASSWORD")
             image_name = os.getenv("IMAGE_NAME")
-            cmd = os.getenv("CMD")
+            # cmd = os.getenv("CMD")
             env_content = os.getenv("ENV_CONTENT", "")
 
             # Validate required parameters
@@ -96,6 +102,8 @@ def run(request):
                     "DOCKER_USERNAME": docker_user,
                     "DOCKER_PASSWORD": docker_pass,
                     "IMAGE_NAME": image_name,
+                    "CMD": cmd,
+                    "ENV_CONTENT": env_content,
                 },
                 volumes={"/var/run/docker.sock": {"bind": "/var/run/docker.sock", "mode": "rw"}},
                 privileged=True,
@@ -123,7 +131,23 @@ def run(request):
                 print(response.json())
             except Exception as e:
                 print(f"Failed to hit webhook URL: {str(e)}")
+                return JsonResponse({
+                "status": "error",
+                "message": "Failed to execute container.",
+                "error": str(e),
+                })
             
+            container_id = container.id
+            deployment= Deployments(
+                user= user,
+                username=username,
+                git_url=github_url,
+                container_id = str(container_id),
+                deployed_domain=f"{container_id}.localhost",
+                status = 'deployed',
+            )
+            deployment.save()
+
             return JsonResponse({
                 "status": "success",
                 "message": "Container executed successfully.",

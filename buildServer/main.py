@@ -1,8 +1,8 @@
 import os
 git_url = os.getenv('GIT_URL')
 cmd=[os.getenv('CMD')]
-print(f"Orrignal cmd: {cmd}")
-cmd_list = cmd[0].split('#')
+print(f"Orignal cmd: {cmd}")
+cmd_list = cmd[0].split(' ')
 cmd=f'["{cmd_list[0]}", "{cmd_list[1]}"]'
 print(f"Command: {cmd}")
 
