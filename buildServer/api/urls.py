@@ -1,12 +1,13 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from . import views
 
-
+app_name="api"
 urlpatterns = [
-    path('run/',views.run,name="run"),
-    path('register/', views.register, name='register'),
-    path('login/', views.login_user, name='login'),
-    path('logout/', views.logout_user, name='logout'),
-    path('MyDeploy/', views.GetMyDeploys, name='Mydeploys'),
+    
+    path('signup/', views.create_user, name="signup"),
+    path('login/', views.login_user, name="login"),
+    path('logout/', views.logout_user, name="logout"),
+    path('fetch_giturl/', views.fetch_giturl, name='fetch_giturl'),
+    path('deploy/', views.run, name='deploy'),
 ]

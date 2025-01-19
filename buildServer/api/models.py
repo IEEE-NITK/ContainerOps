@@ -11,36 +11,69 @@ class CustomUserManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
-    def create_superuser(self, email, password=None, **extra_fields):
-        extra_fields.setdefault('is_staff', True)
-        extra_fields.setdefault('is_superuser', True)
-        return self.create_user(email, password, **extra_fields)
+class User(AbstractBaseUser):
 
-class CustomUser(AbstractBaseUser, PermissionsMixin):
-    email = models.EmailField(unique=True)
-    first_name = models.CharField(max_length=30, blank=True)
-    last_name = models.CharField(max_length=30, blank=True)
-    is_active = models.BooleanField(default=True)
-    is_staff = models.BooleanField(default=False)
+    email = models.EmailField(unique=True, blank=False)
+    username = models.CharField(unique=True, max_length=150, blank=False)
+    
     uid = models.AutoField(primary_key=True)
     objects = CustomUserManager()
 
-    USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = ['first_name', 'last_name']
+    USERNAME_FIELD = 'username'
+
+    class Meta:
+        ordering = ['username']
 
     def __str__(self):
-        return self.email
+        return self.username
 
 
-class DEPLOYMENTS(models.Model):
-    Status_choices=[  ('QUEUE', 'Queue'),
-        ('PROG', 'In Progress'),
-        ('READY', 'Ready'),
-        ('FAIL', 'Failed'),]
-    name=models.CharField(max_length=100)
-    gitURL=models.CharField(max_length=200)
-    status=models.CharField(choices=Status_choices)
-    user = models.ForeignKey(CustomUser, to_field='uid', on_delete=models.CASCADE)
-    def __str__(self):
-        return self.name
+class RepoData(models.Model):
+    username = models.CharField(max_length=200)
+    git_url = models.URLField(blank=False)
     
+    def __str__(self):
+        return self.username
+    
+class Deployments(models.Model):
+    class StatusChoices(models.TextChoices):
+        READY = "ready"
+        BUILDING = "building"
+        FAILED = "failed"
+        DEPLOYED = "deployed"
+     
+    git_repo = models.ForeignKey(RepoData, on_delete=models.CASCADE)
+    branch= models.CharField(max_length=100, default='main')
+    deployed_domain = models.URLField(blank=True, null=False)
+   
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    status = models.CharField(
+        max_length=20,
+        choices = StatusChoices.choices,
+        default=StatusChoices.BUILDING
+    )
+
+    user = models.ForeignKey(User, to_field='username',on_delete=models.CASCADE)
+    
+    def __str__(self):
+        deployment_details=[
+            f"Deployment by {self.user.username} | "
+            f"Repo: {self.git_repo} | "
+            f"Branch: {self.branch} | "
+            f"Status: {self.status} | "   
+        ]
+
+        if(self.status=="deployed"):
+            deployment_details.append(f"Domain: {self.deployed_domain} |")
+
+        return deployment_details
+
+
+
+
+
+
+
+
