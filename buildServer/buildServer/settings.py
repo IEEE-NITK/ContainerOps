@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django_extensions',
+    'channels',
     'api',
 ]
 
@@ -78,6 +79,13 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'buildServer.wsgi.application'
+ASGI_APPLICATION = 'buildServer.asgi.application'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',  # For development
+    },
+}
 
 
 # Database

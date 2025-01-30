@@ -9,5 +9,5 @@ urlpatterns = [
     path('login/', views.login_user, name="login"),
     path('logout/', views.logout_user, name="logout"),
     path('fetch_giturl/', views.fetch_giturl, name='fetch_giturl'),
-    path('deploy/', views.run, name='deploy'),
+    path('deploy/', views.run, name='deploy')
 ]
