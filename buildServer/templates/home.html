@@ -1,48 +1,52 @@
-{% extends 'layout.html'%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContainerOps</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Body Font */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class=" bg-[#090909] text-[#e0e0e0]">
 
-{% block title%}
-  Hello
-{%endblock%}
+    <!-- Navbar -->
+    <nav class="bg-[#1f1f1f] p-6 fixed top-0 left-0 w-full z-50 shadow-xl">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="text-white text-2xl font-semibold tracking-wide">ContainerOps</div>
+            <ul class="flex space-x-8">
+                <li><a href="#" class="text-gray-400 hover:text-blue-500 transition duration-300">Home</a></li>
+                <li><a href="deployments/" class="text-gray-400 hover:text-blue-500 transition duration-300">Deployments</a></li>
+                <li><a href="#" class="text-gray-400 hover:text-blue-500 transition duration-300">About</a></li>
+                <li><a href="#" class="text-gray-400 hover:text-blue-500 transition duration-300">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
 
-{% block navbar %}
+    <!-- Main Content -->
+    <div class="mt-24 flex justify-center items-center min-h-screen px-4">
+        <div class=" bg-[#111111] p-10 rounded-2xl shadow-2xl max-w-md w-full">
+            <h1 class="text-4xl font-bold text-center text-gray-100 mb-8">Welcome to ContainerOps</h1>
+            <p class="text-center text-gray-300 mb-8">Deploy your GitHub projects with ease. Enter your GitHub URL below to get started.</p>
 
-  {% comment %} Have the logout button only when you have logged in {% endcomment %}
-  {%if user.is_authenticated%}
+            <input type="text" id="github-url" placeholder="Enter GitHub URL" class="w-full p-4 mb-6 border border-gray-600 rounded-lg bg-[#1a1a1a] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
 
-  <a href="{%url 'api:fetch_giturl'%}" class="no-underline">
+            <button onclick="deploy()" class="w-full bg-[#2c2c2c] text-white p-4 rounded-lg mb-4 hover:bg-[#3a3a3a] transition duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500">Deploy</button>
 
-    <button type="submit" class="no-underline text-2xl text-[black] rounded-[5px] border-0">Deploy</button> | 
-  </a>  
+        </div>
+    </div>
 
-  <a href="{%url 'api:logout'%}" class="no-underline">
+    <script>
+        function deploy() {
+            var githubUrl = document.getElementById('github-url').value;
+            console.log("Deploying project from:", githubUrl);
+        }
+    </script>
 
-    <button type="submit" class="no-underline text-2xl text-[black] rounded-[5px] border-0">Logout</button> | 
-  </a> 
-
-
-  {%else%}
-  
-      
-  <a href="{%url 'api:signup'%}" class="no-underline">
-
-    <button type="submit" class="no-underline text-2xl text-[black] rounded-[5px] border-0">Signup</button> | 
-  </a> 
-
-  <a href="{%url 'api:login'%}" class="no-underline" >
-
-    <button type="submit" class="no-underline text-2xl text-[black] rounded-[5px] border-0">Login</button> | 
-  </a> 
-
-  {%endif%}
-
-{%endblock%}
-
-{%block content%}
-  {%if user.is_authenticated%}
-
-    Hii {{user.username}}!
-
-  {%else%}
-    Hello
-  {%endif%}
-{% endblock %}
+</body>
+</html>

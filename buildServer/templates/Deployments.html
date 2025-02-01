@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContainerOps</title>
+    <!-- Tailwind CSS CDN (v3.x) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Body Font */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-[#090909] text-[#e0e0e0]">
+
+    <!-- Navbar -->
+    <header class="bg-[#1f1f1f] py-4 px-4 fixed top-0 left-0 w-full z-50 shadow-xl">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-semibold tracking-wide text-white">ContainerOps</h1>
+            <nav>
+                <ul class="flex space-x-8">
+                    <li><a href="/" class="text-gray-400 hover:text-blue-500 transition duration-300">Home</a></li>
+                    <li><a href="/logout" class="text-gray-400 hover:text-blue-500 transition duration-300">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto py-24 px-4 mt-28">
+        <h2 class="text-3xl font-bold mb-8 text-center text-gray-100">Your Deployments</h2>
+        <div id="deployments-container" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-5"></div>
+        <a href="new-deploy/" class="bg-[#2c2c2c] hover:bg-[#3a3a3a] text-white font-semibold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:scale-105">
+            Deploy new project
+        </a>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#1f1f1f] py-4">
+        <div class="container mx-auto text-center">
+            <p class="text-gray-400">&copy; 2023 ContainerOps. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const deployments = [
+            { name: "Project A", containerId: "abc123", status: "Running", url: "https://project-a.containerops.dev" },
+            { name: "Project B", containerId: "def456", status: "Running", url: "https://project-b.containerops.dev" },
+            { name: "Project C", containerId: "ghi789", status: "Running", url: "https://project-c.containerops.dev" }
+        ];
+
+        function createCard(deployment) {
+            return `
+                <div class="bg-[#1a1a1a] rounded-lg p-6 shadow-md hover:shadow-xl">
+                    <h3 class="text-2xl font-bold mb-4 text-gray-100">${deployment.name}</h3>
+                    <p class="mb-2 text-gray-300">Container ID: ${deployment.containerId}</p>
+                    <p class="mb-2 text-gray-300">Status: ${deployment.status}</p>
+                    <a href="${deployment.url}" class="text-blue-500 hover:text-blue-400 mb-4" target="_blank">URL: ${deployment.url}</a>
+                    <button class="bg-[#2c2c2c] hover:bg-[#3a3a3a] text-white font-bold py-2 px-4 rounded-full mt-5">View Logs</button>
+                </div>
+            `;
+        }
+
+        const container = document.getElementById('deployments-container');
+        deployments.forEach(deployment => {
+            container.innerHTML += createCard(deployment);
+        });
+    </script>
+
+</body>
+</html>

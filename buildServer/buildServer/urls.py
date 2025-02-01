@@ -23,4 +23,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.home_page),
     path('api/', include('api.urls')),
+    path('deployments/', views.deploy_page),
+    path('deployments/new-deploy/',views.new_deploy),
+
 ]
