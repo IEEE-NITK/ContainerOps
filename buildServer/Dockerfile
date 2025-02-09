@@ -3,7 +3,7 @@ FROM docker:dind
 # Install git using apk
 RUN apk add --no-cache git python3 py3-pip
 
-
+WORKDIR /app
 COPY main.py .
 
 # Use JSON array for CMD

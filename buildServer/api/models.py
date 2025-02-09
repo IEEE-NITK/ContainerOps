@@ -63,12 +63,5 @@ class Deployments(models.Model):
         if(self.status=="deployed"):
             deployment_details.append(f"Domain: {self.deployed_domain} |")
 
-        return "".join(deployment_details) 
-
-
-
-
-
-
-
+        return deployment_details
 

@@ -10,7 +10,12 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from .forms import SignupForm
 from .models import User, Deployments
+from django.views.decorators.csrf import csrf_exempt
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 
 def login_user(request):
     if request.method == 'POST':
@@ -65,31 +70,35 @@ def run(request):
                 body = json.loads(request.body)
                 github_url = body.get("githubUrl")
                 user_uid = body.get("user_id")
+                work=body.get("work")#work=deploy/redeploy
                
-            else:
-                github_url = request.POST.get("githubUrl")
-                cmd = request.POST.get("cmd")
-                user = request.user
-                username = user.username
-                user_uid = user.uid
+            # else:
+            #     github_url = request.POST.get("githubUrl")
+            #     work=request.POST.get("work")
+            #     user = request.user
+            #     username = user.username
+            #     user_uid = user.uid
              
             
             docker_user = os.getenv("DOCKER_USERNAME")
             docker_pass = os.getenv("DOCKER_PASSWORD")
             image_name = os.getenv("IMAGE_NAME")
-            # cmd = os.getenv("CMD")
-            env_content = os.getenv("ENV_CONTENT", "")
-
+            cmd = os.getenv("CMD")
+            #env_content = os.getenv("ENV_CONTENT", "")
+            env_content="PORT=3000"
+            github_url="https://github.com/Sahiiil1406/test-cops"
+            print(image_name)
+            
             # Validate required parameters
-            if not all([github_url, docker_user, docker_pass, image_name, username, user_uid]):
+            if not all([github_url, docker_user, docker_pass, image_name]):
                 return JsonResponse({"status": "error", "message": "Missing required parameters."})
             
-            try:
-                user = User.objects.get(uid=user_uid)
-            except User.DoesNotExist:
-                return JsonResponse({'error': 'User not found'}, status=404)
+            # try:
+            #     user = User.objects.get(uid=user_uid)
+            # except User.DoesNotExist:
+            #     return JsonResponse({'error': 'User not found'}, status=404)
             
-
+            
             # Clone repository, build, and push image
             client = docker.from_env()
   
@@ -102,19 +111,33 @@ def run(request):
                     "DOCKER_USERNAME": docker_user,
                     "DOCKER_PASSWORD": docker_pass,
                     "IMAGE_NAME": image_name,
-                    "CMD": cmd,
-                    "ENV_CONTENT": env_content,
+                    "CMD":cmd,
+                    "ENV_CONTENT":env_content
                 },
                 volumes={"/var/run/docker.sock": {"bind": "/var/run/docker.sock", "mode": "rw"}},
                 privileged=True,
             )
-
+            channel_layer = get_channel_layer()
+            async_to_sync(channel_layer.group_send)(
+                    'run_updates',
+                    {
+                        'type': 'run_data',  # Matches consumer method
+                        'data': "Sending LOGS..."
+                    }
+                )
             # Stream logs
+          
             logs = container.logs(stream=True)
             logs_output = ""
             for log in logs:
                 decoded_log = log.decode("utf-8")
-                logs_output += decoded_log
+                async_to_sync(channel_layer.group_send)(
+                    'run_updates',
+                    {
+                        'type': 'run_data',
+                        'data': decoded_log
+                    }
+                )
         
             container.stop()
             container.remove()
@@ -122,7 +145,8 @@ def run(request):
             payload = {
                 "id": container.id,
                 "image_name": image_name,
-                "image_port": "3000"
+                "image_port": "3000",
+                "work":work,
             }
             
             try:
@@ -131,27 +155,12 @@ def run(request):
                 print(response.json())
             except Exception as e:
                 print(f"Failed to hit webhook URL: {str(e)}")
-                return JsonResponse({
-                "status": "error",
-                "message": "Failed to execute container.",
-                "error": str(e),
-                })
             
-            container_id = container.id
-            deployment= Deployments(
-                user= user,
-                username=username,
-                git_url=github_url,
-                container_id = str(container_id),
-                deployed_domain=f"{container_id}.localhost",
-                status = 'deployed',
-            )
-            deployment.save()
-
             return JsonResponse({
                 "status": "success",
                 "message": "Container executed successfully.",
                 "containerId": container.id,
+                "logs":logs_output
             })
 
         except Exception as e:

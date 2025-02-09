@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django_extensions',
+    'channels',
     'api',
 ]
 
@@ -78,6 +79,13 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'buildServer.wsgi.application'
+ASGI_APPLICATION = 'buildServer.asgi.application'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',  # For development
+    },
+}
 
 
 # Database
@@ -86,11 +94,11 @@ WSGI_APPLICATION = 'buildServer.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'container_ops',
+        'NAME': 'defaultdb',
         'USER': env('DB_USERNAME'),
         'PASSWORD': env('DB_PASSWORD'),
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'HOST': env('HOST'),
+        'PORT': env('DB_PORT'),
     }
 }
 
