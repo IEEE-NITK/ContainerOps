@@ -17,13 +17,38 @@ from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 
+import requests
+from django.shortcuts import render, redirect
+from social_django.models import UserSocialAuth
+from .decorators import github_login_required
+
+@github_login_required
+def fetch_repos(request):
+  try:
+    social = UserSocialAuth.objects.get(user=request.user, provider='github')
+    access_token = social.extra_data['access_token']
+
+    headers = {'Authorization': f'token {access_token}'}
+    response = requests.get('https://api.github.com/user/repos', headers=headers)
+
+    if response.status_code == 200:
+        repos = response.json() 
+        # print(repos)
+        return render(request, 'repos.html', {'repos': repos})
+    else:
+        error = response.json()
+        return render(request, 'error.html', {'error': error})
+    
+  except UserSocialAuth.DoesNotExist:
+      return redirect('social:begin', backend='github')
+
 def login_user(request):
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
             login(request, user)
-            return render(request, 'home.html')
+            return redirect('api:home')
         
         else:
             username = request.POST.get('username')
@@ -52,6 +77,10 @@ def create_user(request):
     return render(request, 'signup.html', {'form': form})
 
 
+@login_required
+def home(request):
+    return render(request, 'home.html')
+
 
 @login_required
 def logout_user(request):
@@ -61,47 +90,47 @@ def logout_user(request):
 @login_required
 def list_deployments(request):
     deployments = Deployments.objects.all()
-    return render(request, 'list_repos.html', {'deployments': deployments})
+    return render(request, 'deployments.html', {'deployments': deployments})
 
 def run(request):
     if request.method == "POST":
+     
         try:
-            if request.content_type == "application/json":
-                body = json.loads(request.body)
-                github_url = body.get("githubUrl")
-                user_uid = body.get("user_id")
-                work=body.get("work")#work=deploy/redeploy
+            # if request.content_type == "application/json":
+            #     body = json.loads(request.body)
+            #     github_url = body.get("github_url")
+            #     user_uid = body.get("user_id")
+            #     work=body.get("work")#work=deploy/redeploy
                
-            # else:
-            #     github_url = request.POST.get("githubUrl")
-            #     work=request.POST.get("work")
-            #     user = request.user
-            #     username = user.username
-            #     user_uid = user.uid
-             
             
+            github_url = request.POST.get("github_url")
+            cmd = request.POST.get("cmd")
+            work=request.POST.get("work")
+            user = request.user
+            username = user.username
+            # user_uid = user.uid
+        
             docker_user = os.getenv("DOCKER_USERNAME")
             docker_pass = os.getenv("DOCKER_PASSWORD")
             image_name = os.getenv("IMAGE_NAME")
-            cmd = os.getenv("CMD")
+            # cmd = os.getenv("CMD")
             #env_content = os.getenv("ENV_CONTENT", "")
             env_content="PORT=3000"
-            github_url="https://github.com/Sahiiil1406/test-cops"
-            print(image_name)
-            
+            # github_url="https://github.com/Sahiiil1406/test-cops"
+            # print(image_name)
+          
             # Validate required parameters
             if not all([github_url, docker_user, docker_pass, image_name]):
                 return JsonResponse({"status": "error", "message": "Missing required parameters."})
-            
+      
             # try:
             #     user = User.objects.get(uid=user_uid)
             # except User.DoesNotExist:
             #     return JsonResponse({'error': 'User not found'}, status=404)
             
-            
             # Clone repository, build, and push image
             client = docker.from_env()
-  
+          
             # build the image manually using docker build -t final_deploy . (before calling the run fn)
             container = client.containers.run(
                 image='final_deploy',
@@ -117,6 +146,7 @@ def run(request):
                 volumes={"/var/run/docker.sock": {"bind": "/var/run/docker.sock", "mode": "rw"}},
                 privileged=True,
             )
+         
             channel_layer = get_channel_layer()
             async_to_sync(channel_layer.group_send)(
                     'run_updates',
@@ -126,7 +156,7 @@ def run(request):
                     }
                 )
             # Stream logs
-          
+         
             logs = container.logs(stream=True)
             logs_output = ""
             for log in logs:
@@ -172,7 +202,3 @@ def run(request):
 
     return JsonResponse({"status": "error", "message": "Invalid request method. Use POST."})
 
-
-@login_required
-def fetch_giturl(request):
-    return render(request, 'fetch_giturl.html')

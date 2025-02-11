@@ -8,13 +8,15 @@
 
 
 {%block content%}
-  
-    <div class="mb-2.5 text-center">Sign Up</div>
-    <form method="POST" class="flex flex-col justify-center content-center text-xl gap-5 max-w-[400px] mx-auto my-0 px-[50px] py-5 rounded-[10px] border-solid border-2 border-[white]" action="{%url 'api:signup'%}">
+    <div class= "flex flex-col items-center">
+    <div class="mb-2.5 text-2xl">Signup</div>
+    <form method="POST" class="flex flex-col text-md gap-5 max-w-[400px] my-0 py-5 max-w-sm mx-auto" action="{%url 'api:signup'%}">
         {% csrf_token %}
         {{form.as_p}}
 
-        <button class="no-underline text-2xl px-2.5 py-[5px] rounded-[5px] bg-slate-100 text-black" type="submit">Signup</button>
+        <button class="no-underline text-lg 2xl p-2 rounded-[5px] bg-slate-100 text-black" type="submit">Signup</button>
     </form> 
-
+  
+    <p class="text-lg"> Already have an account? <a class="underline text-[#90e0ef]" href="{% url 'api:login' %}">Login</a></p>
+  </div>
 {% endblock %}

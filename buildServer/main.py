@@ -1,16 +1,19 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()
 git_url = os.getenv('GIT_URL')
 cmd=[os.getenv('CMD')]
 print(f"Orignal cmd: {cmd}")
 cmd_list = cmd[0].split(' ')
 cmd=f'["{cmd_list[0]}", "{cmd_list[1]}"]'
 print(f"Command: {cmd}")
-
 env_content=os.getenv('ENV_CONTENT')
 
 
 print("Running python script to generate Dockerfile")
 def write_env_file(repo_path, env_content):
+    if not os.path.exists(repo_path):
+        os.makedirs(repo_path) 
     env_path = os.path.join(repo_path, '.env')
     with open(env_path, 'w') as env_file:
         env_file.write(env_content)

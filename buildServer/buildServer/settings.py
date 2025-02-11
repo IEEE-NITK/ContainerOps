@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django_extensions',
+    'social_django',
     'channels',
     'api',
 ]
@@ -58,6 +59,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'social_django.middleware.SocialAuthExceptionMiddleware',
 ]
 
 ROOT_URLCONF = 'buildServer.urls'
@@ -79,7 +81,17 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'buildServer.wsgi.application'
-ASGI_APPLICATION = 'buildServer.asgi.application'
+
+AUTHENTICATION_BACKENDS = [
+    'social_core.backends.github.GithubOAuth2',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+SOCIAL_AUTH_GITHUB_KEY = os.getenv('GITHUB_KEY')
+SOCIAL_AUTH_GITHUB_SECRET = os.getenv('GITHUB_SECRET')
+SOCIAL_AUTH_LOGIN_REDIRECT_URL = '/api/home' 
+SOCIAL_AUTH_COMPLETE_URL_NAME = 'social:complete'
+
 
 CHANNEL_LAYERS = {
     'default': {
@@ -99,6 +111,9 @@ DATABASES = {
         'PASSWORD': env('DB_PASSWORD'),
         'HOST': env('HOST'),
         'PORT': env('DB_PORT'),
+        'OPTIONS': {
+        'sslmode': 'require',
+        },
     }
 }
 

@@ -15,17 +15,24 @@
       color: black !important;
       width: 100%;
     }
+
+    /* Custom Body Font */
+      body {
+          font-family: 'Inter', sans-serif;
+          color:white;
+      }
   </style>
 
 </head>
-<body class="min-h-screen bg-[black] text-5xl flex items-center justify-center">
-  
-  <nav class="bg-[rgb(234,235,224)] text-[black] text-2xl h-[50px] fixed w-full p-2.5 top-[0%]">
-    {% block navbar%}
-    {% endblock %}
-  </nav>
+<body class="bg-[#0d1b2a] flex items-center justify-center">
+    <nav class="bg-[#1b263b] p-6 fixed top-0 left-0 w-full z-50 shadow-xl text-white">
+      <div class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto ">
+      {% block navbar%}
+      {% endblock %}
+      </div>
+    </nav>
 
-  <main class="text-2xl p-20 top-5 text-white">
+  <main class="mt-24 flex justify-center px-4">
     {%block content%}
     {% endblock %}
   </main>

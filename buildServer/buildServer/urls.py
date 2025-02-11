@@ -21,6 +21,8 @@ from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', views.home_page),
+    path('', views.start),
+    path('social-auth/', include('social_django.urls', namespace='social')),
     path('api/', include('api.urls')),
+
 ]
