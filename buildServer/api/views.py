@@ -22,25 +22,35 @@ from django.shortcuts import render, redirect
 from social_django.models import UserSocialAuth
 from .decorators import github_login_required
 
-@github_login_required
+import requests
+from django.shortcuts import render, redirect
+from social_django.models import UserSocialAuth
+
 def fetch_repos(request):
-  try:
-    social = UserSocialAuth.objects.get(user=request.user, provider='github')
-    access_token = social.extra_data['access_token']
+    try:
+        social = UserSocialAuth.objects.get(user=request.user, provider='github')
+        access_token = social.extra_data.get('access_token')
 
-    headers = {'Authorization': f'token {access_token}'}
-    response = requests.get('https://api.github.com/user/repos', headers=headers)
+        if not access_token:
+            return redirect('social:begin', backend='github') 
 
-    if response.status_code == 200:
-        repos = response.json() 
-        # print(repos)
-        return render(request, 'repos.html', {'repos': repos})
-    else:
-        error = response.json()
-        return render(request, 'error.html', {'error': error})
-    
-  except UserSocialAuth.DoesNotExist:
-      return redirect('social:begin', backend='github')
+        headers = {'Authorization': f'token {access_token}'}
+        response = requests.get('https://api.github.com/user/repos', headers=headers)
+
+        if response.status_code == 200:
+            repos = response.json()
+            return render(request, 'repos.html', {'repos': repos})
+
+        elif response.status_code == 401:
+            return redirect('social:begin', backend='github')
+
+        else:
+            error = response.json()
+            return render(request, 'error.html', {'error': error})
+
+    except UserSocialAuth.DoesNotExist:
+        return redirect('social:begin', backend='github')
+
 
 def login_user(request):
     if request.method == 'POST':
@@ -101,15 +111,14 @@ def run(request):
             #     github_url = body.get("github_url")
             #     user_uid = body.get("user_id")
             #     work=body.get("work")#work=deploy/redeploy
-               
-            
+
             github_url = request.POST.get("github_url")
             cmd = request.POST.get("cmd")
             work=request.POST.get("work")
             user = request.user
             username = user.username
             # user_uid = user.uid
-        
+            print(github_url, cmd)
             docker_user = os.getenv("DOCKER_USERNAME")
             docker_pass = os.getenv("DOCKER_PASSWORD")
             image_name = os.getenv("IMAGE_NAME")
@@ -127,10 +136,13 @@ def run(request):
             #     user = User.objects.get(uid=user_uid)
             # except User.DoesNotExist:
             #     return JsonResponse({'error': 'User not found'}, status=404)
-            
+       
             # Clone repository, build, and push image
-            client = docker.from_env()
-          
+            try:
+                client = docker.DockerClient(base_url='unix://var/run/docker.sock')
+                print(f"Docker client initialized: {client}")
+            except Exception as e:
+                print(f"Error initializing Docker client: {str(e)}")
             # build the image manually using docker build -t final_deploy . (before calling the run fn)
             container = client.containers.run(
                 image='final_deploy',
@@ -168,7 +180,7 @@ def run(request):
                         'data': decoded_log
                     }
                 )
-        
+                    
             container.stop()
             container.remove()
             #hit a URL to show success:url:http://172.25.96.1:8001/api/webhook,request type:POST,req.body:{id,image_name,image_port}

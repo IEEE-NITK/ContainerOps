@@ -37,6 +37,7 @@
                 <form method="POST" class="flex flex-col text-md gap-5 max-w-[400px] my-0 py-5 max-w-sm mx-auto" action="{%url 'api:deploy'%}">
                   {% csrf_token %}
                   <input type="hidden" name="work" value="deploy" />
+                  <input type="hidden" name="cmd" value="node$index.js" />
                   <input type="hidden" name="github_url" value="{{ repo.svn_url }}" />
                   <button class="no-underline text-lg 2xl p-2 rounded-[5px] bg-slate-100 text-black" type="submit">Import</button>
                 </form> 
