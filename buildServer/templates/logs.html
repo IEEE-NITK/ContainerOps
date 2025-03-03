@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Logs</title>
+    <style>
+        #logs {
+            background: black;
+            color: lime;
+            padding: 10px;
+            height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h2>Live Logs</h2>
+    <div id="logs"></div>
+
+    <script>
+        const socket = new WebSocket("ws://localhost:8000/ws/data/");
+
+        socket.onopen = function () {
+            console.log("Connected to WebSocket");
+        };
+
+        socket.onmessage = function (event) {
+            const logContainer = document.getElementById("logs");
+            const logMessage = document.createElement("p");
+            logMessage.textContent = event.data; 
+            logContainer.appendChild(logMessage);
+            logContainer.scrollTop = logContainer.scrollHeight; 
+        };
+
+        socket.onclose = function () {
+            console.log("WebSocket Disconnected");
+        };
+    </script>
+</body>
+</html>

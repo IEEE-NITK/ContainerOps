@@ -24,5 +24,6 @@ urlpatterns = [
     path('', views.start),
     path('social-auth/', include('social_django.urls', namespace='social')),
     path('api/', include('api.urls')),
+    path('logs/', views.logs_view),
 
 ]
