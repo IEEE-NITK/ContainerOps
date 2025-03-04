@@ -1,9 +1,10 @@
 import os
 git_url = os.getenv('GIT_URL')
-cmd=[os.getenv('CMD')]
-print(f"Orrignal cmd: {cmd}")
-cmd_list = cmd[0].split('#')
-cmd=f'["{cmd_list[0]}", "{cmd_list[1]}"]'
+cmd = os.getenv('CMD', 'npm start') 
+print(f"Original cmd: {cmd}")
+cmd_list = cmd.split(' ')  
+cmd = str(cmd_list).replace("'", '"')  
+
 print(f"Command: {cmd}")
 
 env_content=os.getenv('ENV_CONTENT')
@@ -17,7 +18,7 @@ def write_env_file(repo_path, env_content):
     print(f".env file created at {env_path}")
 
 def detect_project_type(files):
-    if any(file in files for file in ['index.html', 'webpack.config.js', 'vite.config.js', 'frontend']):
+    if any(file in files for file in ['index.html', 'webpack.config.js', 'vite.config.js', 'frontend','App.jsx',"main.jsx"]):
         return 'frontend'
     if 'package.json' in files:
         return 'node'
@@ -125,12 +126,11 @@ CMD {cmd}
 ''',
         'frontend': f'''
 # Frontend Dockerfile
-FROM node:16-alpine
+FROM node:alpine
 WORKDIR /app
 COPY package*.json ./
 {env_copy}RUN npm install
 COPY . .
-RUN npm run build
 CMD {cmd}
 ''',
     }
@@ -193,5 +193,3 @@ def print_file_content(file_path):
         print(f"Error: The file at {file_path} was not found.")
     except IOError:
         print(f"Error: An issue occurred while reading the file at {file_path}.")
-
-print_file_content('./test-cops/.env')

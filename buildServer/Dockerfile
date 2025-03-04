@@ -1,10 +1,19 @@
-FROM docker:dind
+# Use official Python image
+FROM python:3.11
 
-# Install git using apk
-RUN apk add --no-cache git python3 py3-pip
-
+# Set working directory
 WORKDIR /app
-COPY main.py .
 
-# Use JSON array for CMD
-CMD ["sh", "-c", "git clone $GIT_URL && python3 main.py && cd $(basename $GIT_URL .git) && docker build -t $IMAGE_NAME . && docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD && docker tag $IMAGE_NAME $DOCKER_USERNAME/$IMAGE_NAME && docker push $DOCKER_USERNAME/$IMAGE_NAME"]
+# Copy application files
+COPY requirements.txt .
+
+# Install dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install daphne
+
+COPY . .
+# Expose port
+EXPOSE 8000
+
+# Run Daphne ASGI server
+CMD ["daphne", "-b", "0.0.0.0", "-p", "8000", "buildServer.asgi:application"]

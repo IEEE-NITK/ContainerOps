@@ -84,7 +84,8 @@ def run(request):
             cmd = os.getenv("CMD")
             #env_content = os.getenv("ENV_CONTENT", "")
             env_content="PORT=3000"
-            github_url="https://github.com/Sahiiil1406/test-cops"
+            github_url=os.getenv("GIT_URL")
+            #github_url="https://github.com/Sahiiil1406/test.git"
             print(image_name)
             
             # Validate required parameters
@@ -140,25 +141,34 @@ def run(request):
             container.stop()
             container.remove()
             #hit a URL to show success:url:http://172.25.96.1:8001/api/webhook,request type:POST,req.body:{id,image_name,image_port}
+            portno=os.getenv("PORT")
             payload = {
-                "id": container.id,
+                "id": image_name,
                 "image_name": image_name,
-                "image_port": "3000",
+                "image_port": portno,
                 "work":work,
+                "container_id":container.id
             }
             
             try:
-                webhook_url = "http://localhost:8001/api/webhook/"
+                #webhook_url = "http://localhost:8001/api/webhook/"
+                webhook_url="http://proxy_server:8001"
                 response = requests.post(webhook_url, json=payload)
                 print(response.json())
+                async_to_sync(channel_layer.group_send)(
+                    'run_updates',
+                    {
+                        'type': 'run_data',  # Matches consumer method
+                        'data': "Api Called to proxy server...."
+                    }
+                )
             except Exception as e:
                 print(f"Failed to hit webhook URL: {str(e)}")
             
             return JsonResponse({
                 "status": "success",
                 "message": "Container executed successfully.",
-                "containerId": container.id,
-                "logs":logs_output
+                "containerId": container.id
             })
 
         except Exception as e:

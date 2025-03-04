@@ -15,32 +15,37 @@ def update_nginx_config(config_file, base_url, conditions):
         "}",
         "",
         "http {",
-        "   map $subdomain $upstream {"
+        "    map $subdomain $upstream {"
     ]
-    for subdomain, upstream in store.items():
-         data.append(f"    {subdomain}   {base_url}:{upstream};")
-
+    
+    # Add entries for each subdomain in the store
+    for subdomain, port in store.items():
+        data.append(f'        {subdomain} "{base_url}:{port}";')
+    
     # Add the default case
-    data.append("    default \"\";")
-    data.append("}")
+    data.append("    }")
+    
     data.extend([
         "",
-        "server {",
-        "    listen 8000;",
-        f"    server_name ~^(?<subdomain>[^.]+)\\.{base_url};",
+        "    server {",
+        "        listen 80;",
+        "        server_name ~^(?<subdomain>[^.]+)\\.localhost$;",
         "",
-        "    location / {",
-        "        if ($upstream = \"\") {",
-        "            return 200 \"No such subdomain\";",
+        "        location / {",
+        '            if ($upstream = "") {',
+        '                return 404 "No such subdomain";',
+        "            }",
+        "            proxy_pass $upstream;",
+        "            proxy_set_header Host $host;",
+        "            proxy_set_header X-Real-IP $remote_addr;",
+        "            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;",
         "        }",
-        "        proxy_pass $upstream;",
         "    }",
-        "}",
-        "}",
+        "}"
     ])
+    
     with open(config_file, "w") as file:
         file.write("\n".join(data))
-
     
 @csrf_exempt
 def webhook(request):
@@ -70,7 +75,16 @@ def webhook(request):
         store[data['id']] = PORT
         PORT+=1
         #update the nginx configuration
-        update_nginx_config("./test","http://172.25.96.1",store)
+         #check nginx file exist or not. if not create the file
+        if not os.path.exists("/etc/nginx/nginx.conf"):
+            os.system("sudo touch /etc/nginx/nginx.conf")
+        if not os.path.exists("./test"):
+            os.system("sudo touch ./test")
+        update_nginx_config("/etc/nginx/nginx.conf","http://127.0.0.1",store)
+        update_nginx_config("./test","http://127.0.0.1",store)
+        
+        #os.system("sudo systemctl restart nginx")#for locally
+        os.system("docker exec nginx_proxy nginx -s reload")#for docker
         return JsonResponse({"status": "ok"})
 
 def stop_container(request):
