@@ -1,3 +1,5 @@
 #create a mapping to store id:PORT
 store = {}
-PORT=5000;
+#create a mapping from id:conatinerId
+idToContainerId={}
+PORT=5000
