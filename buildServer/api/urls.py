@@ -11,5 +11,7 @@ urlpatterns = [
     path('home/', views.home, name="home"),
     path('fetch_repos/', views.fetch_repos, name='fetch_repos'),
     path('deploy/', views.run, name='deploy'),
+     path('redeploy/', views.redeploy, name='redeploy'),
+    path('new_project/', views.new_project, name='new_project'),
     path('list_deployments/', views.list_deployments, name='list_deployments'),
 ]

@@ -2,25 +2,38 @@
 {% load static %}
 
 {% block title %}
-  List of Deployments
+  Your Deployments
 {% endblock %}
 
 {% block content %}
-<main class="container mx-auto py-24 px-4 mt-28">
-    <h2 class="text-3xl font-bold mb-8 text-center text-gray-100">Your Deployments</h2>
+<main class="container mx-auto py-7 px-4 ">
+    <h2 class="text-3xl font-bold mb-8 text-center">Your Deployments</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-5">
         {% for deployment in deployments %}
-        <div class="bg-[#1a1a1a] rounded-lg p-6 shadow-md hover:shadow-xl">
-            <h3 class="text-2xl font-bold mb-4 text-gray-100">{{ deployment.name }}</h3>
-            <p class="mb-2 text-gray-300">Container ID: {{ deployment.container_id }}</p>
-            <p class="mb-2 text-gray-300">Status: {{ deployment.status }}</p>
-            {% comment %} <a href="{{ deployment.url }}" class="text-blue-500 hover:text-blue-400 mb-4" target="_blank">
-                URL: {{ deployment.url }}
-            </a> {% endcomment %}
-            {% comment %} <button class="bg-[#2c2c2c] hover:bg-[#3a3a3a] text-white font-bold py-2 px-4 rounded-full mt-5">
-                View Logs
-            </button> {% endcomment %}
+
+        <div class="max-w-sm p-6 border border-gray-400 rounded-lg bg-[#0e1724] hover:shadow-bg-[#04214a] hover:shadow-2xl">
+            <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white break-words">{{ deployment.name }}</h5>
+         
+            <p class="mb-3 font-normal text-gray-700 dark:text-gray-400 break-words">Container ID: {{ deployment.container_id }}</p>
+            
+            <p class="mb-3 font-normal text-gray-700 dark:text-gray-400">Status: {{ deployment.status }}</p>
+          
+
+            <form method="POST" class="flex flex-col text-md gap-5 max-w-[400px] my-0 py-5 max-w-sm mx-auto" action="{%url 'api:redeploy'%}">
+                {% csrf_token %}
+             
+                <input type="hidden" name="deployment_name" value="{{ deployment.name }}" />
+                <input type="hidden" name="container_id" value="{{ deployment.container_id }}" />
+                <button type="submit" class="flex items-center px-3.5 py-3 text-sm font-medium justify-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800 cursor-pointer">
+                    Redeploy
+                    <svg class="rtl:rotate-180 w-3.5 h-3.5 ms-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9"/>
+                    </svg>
+                </button>
+            </form> 
         </div>
+
+       
         {% endfor %}
     </div>
 

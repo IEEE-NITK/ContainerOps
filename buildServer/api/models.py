@@ -1,4 +1,4 @@
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+from django.contrib.auth.models import AbstractUser, BaseUserManager, PermissionsMixin
 from django.db import models
 
 class CustomUserManager(BaseUserManager):
@@ -15,12 +15,11 @@ class CustomUserManager(BaseUserManager):
         return user
 
     def create_superuser(self, username,email,password=None, **extra_fields):
-        """Creates and saves a superuser with all admin privileges."""
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_staff", True)  
         return self.create_user(username=username, email=email, password=password, **extra_fields) 
     
-class User(AbstractBaseUser):
+class User(AbstractUser):
 
     email = models.EmailField(unique=True, blank=False)
     username = models.CharField(unique=True, max_length=150, blank=False)
@@ -50,7 +49,7 @@ class Deployments(models.Model):
     git_url = models.URLField(blank=False)
     branch= models.CharField(max_length=100, default='main')
     deployed_domain = models.URLField(blank=True, null=False)
-    
+    cmd = models.CharField(max_length=100, null=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     container_id = models.CharField(blank=True,null=False)
@@ -74,5 +73,5 @@ class Deployments(models.Model):
         if(self.status=="deployed"):
             deployment_details.append(f"Domain: {self.deployed_domain} |")
 
-        return deployment_details
+        return " ".join(deployment_details)  
 

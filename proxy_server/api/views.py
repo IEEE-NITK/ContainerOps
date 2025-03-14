@@ -61,17 +61,17 @@ def webhook(request):
             #remove the container
             client.containers.get(id).remove()
             #rerun the container
-            client.containers.run(data['image_name'],detach=True,ports={data['image_port']:port})
-            return JsonResponse({"status": "ok"})
+            new_container = client.containers.run(data['image_name'],detach=True,ports={data['image_port']:port})
+            return JsonResponse({"status": "ok", "container_id": new_container.id})
             
-        client.containers.run(data['image_name'],detach=True,ports={data['image_port']:PORT})
+        new_container = client.containers.run(data['image_name'],detach=True,ports={data['image_port']:PORT})
 
         #update the store
         store[data['id']] = PORT
         PORT+=1
         #update the nginx configuration
         update_nginx_config("./test","http://172.25.96.1",store)
-        return JsonResponse({"status": "ok"})
+        return JsonResponse({"status": "ok", "container_id": new_container.id})
 
 def stop_container(request):
     if(request.method=='POST'):

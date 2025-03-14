@@ -1,0 +1,36 @@
+{% extends 'layout.html'%}
+{% load static %}
+
+{% block title%}
+  New Project
+{%endblock%}
+
+
+
+{%block content%}
+
+  <div class= "flex flex-col items-center">
+    <div class="mb-2.5 text-2xl">New Project</div>
+    <form method="POST" class="flex flex-col text-md gap-5 max-w-[400px] my-0 py-5 max-w-sm mx-auto" action="{%url 'api:deploy'%}">
+        {% csrf_token %}
+        <p>
+            Github URL - <a href="{{git_url}}">{{git_url}}</a>
+        </p>
+        <label>
+            Project Name
+        <input type="text" name="Name" required/>
+        </label>
+        <input type="hidden" name="work" value="deploy" />
+
+        <label>
+            Enter cmd
+        <input type="text" name="cmd" required/>
+
+        <input type="hidden" name="github_url" value="{{ git_url }}" />
+        </label>
+        <button class="no-underline text-lg 2xl p-2 rounded-[5px] bg-slate-100 text-black" type="submit">Deploy</button>
+     
+    </form> 
+
+   </div>
+{% endblock %}

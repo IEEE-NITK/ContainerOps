@@ -22,7 +22,7 @@
     {% else %}
         <form method="post" action="{% url 'social:begin' 'github'%}">
             {% csrf_token %}
-            <button type="button" class="text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-4 text-center dark:bg-blue-600 dark:hover:bg-blue-700 py-2">New Project</button>
+            <button type="submit" class="text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-4 text-center dark:bg-blue-600 dark:hover:bg-blue-700 py-2">New Project</button>
         </form>
     {% endif %}
         
