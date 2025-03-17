@@ -4,7 +4,8 @@ events {
 
 http {
     map $subdomain $upstream {
-        test "http://127.0.0.1:5000";
+        test-cops_sahiiil1406 "http://127.0.0.1:5000";
+        test_sahiiil1406 "http://127.0.0.1:5001";
     }
 
     server {

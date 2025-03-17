@@ -66,9 +66,12 @@ def run(request):
         try:
             if request.content_type == "application/json":
                 body = json.loads(request.body)
-                github_url = body.get("githubUrl")
+                github_url = body.get("github_url")
                 user_uid = body.get("user_id")
                 work=body.get("work")#work=deploy/redeploy
+                image_port=body.get("image_port")
+                cmd=body.get("cmd","node index.js")
+                env_content=body.get("env_content","PORT=3000")
                
             # else:
             #     github_url = request.POST.get("githubUrl")
@@ -80,16 +83,13 @@ def run(request):
             
             docker_user = os.getenv("DOCKER_USERNAME")
             docker_pass = os.getenv("DOCKER_PASSWORD")
-            image_name = os.getenv("IMAGE_NAME")
-            cmd = os.getenv("CMD")
+            # cmd = os.getenv("CMD")
             #env_content = os.getenv("ENV_CONTENT", "")
-            env_content="PORT=3000"
-            github_url=os.getenv("GIT_URL")
+            # github_url=os.getenv("GIT_URL")
             #github_url="https://github.com/Sahiiil1406/test.git"
-            print(image_name)
             
             # Validate required parameters
-            if not all([github_url, docker_user, docker_pass, image_name]):
+            if not all([github_url, docker_user, docker_pass]):
                 return JsonResponse({"status": "error", "message": "Missing required parameters."})
             
             # try:
@@ -99,6 +99,13 @@ def run(request):
             
             
             # Clone repository, build, and push image
+            #From Url,get username and repo name
+            p=github_url
+            p=p.split('.')[1]
+            repo_name=p.split('/')[1]
+            user_name=p.split('/')[2]
+            image_name=(user_name+"_"+repo_name).lower()
+            print("Image Name:",image_name)
             client = docker.from_env()
   
             # build the image manually using docker build -t final_deploy . (before calling the run fn)
@@ -141,18 +148,17 @@ def run(request):
             container.stop()
             container.remove()
             #hit a URL to show success:url:http://172.25.96.1:8001/api/webhook,request type:POST,req.body:{id,image_name,image_port}
-            portno=os.getenv("PORT")
             payload = {
                 "id": image_name,
                 "image_name": image_name,
-                "image_port": portno,
+                "image_port": image_port,
                 "work":work,
                 "container_id":container.id
             }
-            
+            api_called = False
             try:
-                #webhook_url = "http://localhost:8001/api/webhook/"
-                webhook_url="http://proxy_server:8001"
+                webhook_url = "http://localhost:8001/api/webhook/"
+                #webhook_url="http://proxy_server:8001"
                 response = requests.post(webhook_url, json=payload)
                 print(response.json())
                 async_to_sync(channel_layer.group_send)(
@@ -162,13 +168,15 @@ def run(request):
                         'data': "Api Called to proxy server...."
                     }
                 )
+                api_called = True
             except Exception as e:
                 print(f"Failed to hit webhook URL: {str(e)}")
             
             return JsonResponse({
                 "status": "success",
                 "message": "Container executed successfully.",
-                "containerId": container.id
+                "containerId": container.id,
+                "api_called": api_called
             })
 
         except Exception as e:

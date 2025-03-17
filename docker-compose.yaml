@@ -25,8 +25,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - nginx_config:/etc/nginx
     restart: always
-    networks:
-      - app_network
+    network_mode: "host"
 
   proxy_server:
     build:
@@ -38,5 +37,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - nginx_config:/etc/nginx
     restart: always
-    networks:
-      - app_network
+    network_mode: "host"
+    environment:
+      - ALLOWED_HOSTS=proxy_server,localhost,127.0.0.1,*

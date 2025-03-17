@@ -75,7 +75,6 @@ def webhook(request):
             return JsonResponse({"status": "redeployed"})
             
         con=client.containers.run(data['image_name'],detach=True,ports={data['image_port']:PORT})
-
         #update the store and idToContainer
         store[data['id']] = PORT
         idToContainerId[data['id']]=con.id
@@ -91,8 +90,8 @@ def webhook(request):
         update_nginx_config("/etc/nginx/nginx.conf","http://127.0.0.1",store)
         update_nginx_config("./test","http://127.0.0.1",store)
         
-        #os.system("sudo systemctl restart nginx")#for locally
-        os.system("docker exec nginx_proxy nginx -s reload")#for docker
+        # os.system("sudo systemctl restart nginx")#for locally
+        #os.system("docker exec nginx_proxy nginx -s reload")#for docker
         return JsonResponse({"status": "deployed"})
 
 @csrf_exempt
@@ -126,6 +125,9 @@ def start_container(request):
         #From id get the Image-port and image_name From database
         #currentlly take as input
         con=client.containers.run(data['image_name'],detach=True,ports={data['image_port']:PORT})
+        print(con)
+        if(con==None):
+            return JsonResponse({"status": "Some issue in Id as no container is running"})
         #update the store and idToContainer
         store[data['id']] = PORT
         idToContainerId[data['id']]=con.id
