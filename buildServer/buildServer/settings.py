@@ -33,7 +33,10 @@ SECRET_KEY = 'django-insecure-+!0(9^u!(xgtl9gc&24ez0069d*9*7lzh!-_=*y3$@#q3z1c%v
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    "localhost", "127.0.0.1",
+    ".serveo.net"  # Allow any subdomain of serveo.net
+]
 
 
 # Application definition
@@ -95,6 +98,8 @@ SOCIAL_AUTH_GITHUB_KEY = os.getenv('GITHUB_KEY')
 SOCIAL_AUTH_GITHUB_SECRET = os.getenv('GITHUB_SECRET')
 SOCIAL_AUTH_LOGIN_REDIRECT_URL = '/api/home' 
 SOCIAL_AUTH_COMPLETE_URL_NAME = 'social:complete'
+SOCIAL_AUTH_GITHUB_SCOPE = ['public_repo', 'admin:repo_hook']
+
 
 
 CHANNEL_LAYERS = {

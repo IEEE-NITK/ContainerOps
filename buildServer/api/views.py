@@ -14,7 +14,7 @@ from .models import User, Deployments
 from django.views.decorators.csrf import csrf_exempt
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
-
+from django.middleware.csrf import get_token
 from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 import requests
@@ -25,6 +25,9 @@ from .decorators import github_login_required
 import requests
 from django.shortcuts import render, redirect
 from social_django.models import UserSocialAuth
+
+
+GITHUB_WEBHOOK_URL = "https://88ee18cf3aef469ff93924ab074a3ef5.serveo.net/api/webhook/"  # Replace with your actual domain
 
 @github_login_required
 def fetch_repos(request):
@@ -116,6 +119,7 @@ def run(request):
             #     github_url = body.get("github_url")
             #     user_uid = body.get("user_id")
             #     work=body.get("work")#work=deploy/redeploy
+            
 
             github_url = request.POST.get("github_url")
             cmd = request.POST.get("cmd")
@@ -141,6 +145,55 @@ def run(request):
             if not all([github_url, docker_user, docker_pass, image_name]):
                 return JsonResponse({"status": "error", "message": "Missing required parameters."})
             
+            #adding webhook for github
+            repo_parts = github_url.rstrip("/").split("/")
+            if len(repo_parts) < 2:
+                return JsonResponse({"status": "error", "message": "Invalid GitHub URL."})
+            repo_owner = repo_parts[-2]
+            repo_name = repo_parts[-1]
+
+            try:
+                social = UserSocialAuth.objects.get(user=request.user, provider='github')
+                access_token = social.extra_data.get('access_token')
+                if not access_token:
+                    print("no token")
+                
+            except UserSocialAuth.DoesNotExist:
+                return JsonResponse({"status": "error", "message": "GitHub authentication required."})
+     
+            headers = {"Authorization": f"token {access_token}", "Accept": "application/vnd.github.v3+json"}
+            webhooks_url = f"https://api.github.com/repos/{repo_owner}/{repo_name}/hooks"
+            response = requests.get(webhooks_url, headers=headers)
+           
+            if response.status_code == 200:
+                webhooks = response.json()
+                for webhook in webhooks:
+                    if webhook["config"]["url"] == GITHUB_WEBHOOK_URL:
+                        print("Webhook already exists.")
+                        break
+            
+                else:
+                    # Create a new webhook
+                    payload = {
+                        "name": "web",
+                        "active": True,
+                        "events": ["push"],  # Trigger on push events
+                        "config": {
+                            "url": GITHUB_WEBHOOK_URL,
+                            "content_type": "json",
+                            "insecure_ssl": "0",
+                        },
+                    }
+                    webhook_response = requests.post(webhooks_url, headers=headers, json=payload)
+                    if webhook_response.status_code == 201:
+                        print("GitHub webhook created successfully.")
+                    else:
+                        print("Failed to create GitHub webhook:", webhook_response.json())
+
+            else:
+                print("Failed to fetch webhooks:", response.json())
+
+            ##
             deployment = Deployments.objects.create(
         
                 name=proj_name,
@@ -152,6 +205,7 @@ def run(request):
                 cmd=cmd,
                 
             )
+            print(f"Deployment created in db git=: {github_url}")
       
             # try:
             #     user = User.objects.get(uid=user_uid)
@@ -231,7 +285,8 @@ def run(request):
                 "image_port": "3000",
                 "work":work,
             }
-            
+                        
+
             try:
                 webhook_url = "http://localhost:8001/api/webhook/"
                 response = requests.post(webhook_url, json=payload)
@@ -265,7 +320,7 @@ def run(request):
     return JsonResponse({"status": "error", "message": "Invalid request method. Use POST."})
 
 
-@github_login_required
+@csrf_exempt
 def redeploy(request):
     if request.method == "POST":
        
@@ -332,3 +387,48 @@ def redeploy(request):
 
     return JsonResponse({"status": "error", "message": "Invalid request method. Use POST."})
 
+
+@csrf_exempt
+def github_webhook(request):
+    if request.method == "POST":
+        try:
+            payload = json.loads(request.body.decode("utf-8"))
+            event = request.headers.get("X-GitHub-Event")
+
+            if event == "push":
+                repo_url = payload["repository"]["clone_url"].rstrip(".git")  
+                branch = payload["ref"].split("/")[-1]  # Extract branch name
+                print(f"Received push event for {repo_url} on branch {branch}")
+                print("reached github webhook")
+                # Find matching deployment
+                try:
+                    deployments = Deployments.objects.filter(git_url=repo_url, branch=branch).order_by('-id')
+                except Deployments.DoesNotExist:
+                    print(f"No matching deployment found for git={repo_url}, branch={branch}")
+                    return JsonResponse({"error": "No matching deployment found"}, status=404)
+                except Exception as e:
+                    print(f"Unexpected error in database query: {str(e)}")
+                    return JsonResponse({"error": str(e)}, status=500)
+                # Call redeploy function via API request
+                deployment = deployments.first()
+                redeploy_url = "http://localhost:8000/api/redeploy/"
+                redeploy_payload = {
+                    "deployment_name": deployment.name,
+                    "container_id": deployment.container_id
+                }
+                response = requests.post(redeploy_url, data=redeploy_payload)
+
+                if response.status_code == 200:
+                    return JsonResponse({"status": "success", "message": "Redeployment triggered!"})
+                else:
+                    return JsonResponse({"status": "error", "message": "Redeployment failed!"})
+
+            return JsonResponse({"message": "Event received but not processed"})
+
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
+
+    return JsonResponse({"error": "Invalid request method"}, status=400)
+
+def get_csrf_token(request):
+    return JsonResponse({"csrfToken": get_token(request)})
