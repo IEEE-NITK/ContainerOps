@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.urls import path, include
+
 from . import views
 
 
@@ -15,8 +16,7 @@ urlpatterns = [
     path('redeploy/', views.redeploy, name='redeploy'),
     path('new_project/', views.new_project, name='new_project'),
     path('list_deployments/', views.list_deployments, name='list_deployments'),
-    path('webhook/', views.github_webhook, name='github_webhook'),
-    path("api/get-csrf-token/", views.get_csrf_token, name="get-csrf-token"),
-
+    path('github-webhook/', views.github_webhook, name='github-webhook'),
+  
 
 ]

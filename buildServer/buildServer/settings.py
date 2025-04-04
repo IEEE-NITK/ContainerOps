@@ -33,10 +33,7 @@ SECRET_KEY = 'django-insecure-+!0(9^u!(xgtl9gc&24ez0069d*9*7lzh!-_=*y3$@#q3z1c%v
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = [
-    "localhost", "127.0.0.1",
-    ".serveo.net"  # Allow any subdomain of serveo.net
-]
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -56,6 +53,21 @@ INSTALLED_APPS = [
    
 ]
 ASGI_APPLICATION = "buildServer.asgi.application"
+WSGI_APPLICATION = 'buildServer.wsgi.application'
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_BROWSER_XSS_FILTER = True
+SESSION_COOKIE_AGE = 300 
+
+
+DJANGO_CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
+        "CONFIG": {
+            "expiry": 300  
+        },
+    },
+}
 
 
 MIDDLEWARE = [
@@ -87,8 +99,6 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'buildServer.wsgi.application'
-
 AUTHENTICATION_BACKENDS = [
     'social_core.backends.github.GithubOAuth2',
     'django.contrib.auth.backends.ModelBackend',
@@ -100,7 +110,9 @@ SOCIAL_AUTH_LOGIN_REDIRECT_URL = '/api/home'
 SOCIAL_AUTH_COMPLETE_URL_NAME = 'social:complete'
 SOCIAL_AUTH_GITHUB_SCOPE = ['public_repo', 'admin:repo_hook']
 
-
+CSRF_TRUSTED_ORIGINS = ['https://github.com',   'https://api.github.com',    "http://127.0.0.1"]
+CSRF_COOKIE_SECURE = False
+SESSION_COOKIE_SECURE = False
 
 CHANNEL_LAYERS = {
     'default': {
@@ -170,3 +182,5 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL= 'api.User'
+
+

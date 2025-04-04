@@ -19,7 +19,7 @@
             <p class="mb-3 font-normal text-gray-700 dark:text-gray-400">Status: {{ deployment.status }}</p>
           
 
-            <form method="POST" class="flex flex-col text-md gap-5 max-w-[400px] my-0 py-5 max-w-sm mx-auto" action="{%url 'api:redeploy'%}">
+            <form method="POST" class="flex flex-col justify-around text-md gap-5 my-0 py-5 max-w-sm mx-auto" action="{%url 'api:redeploy'%}">
                 {% csrf_token %}
              
                 <input type="hidden" name="deployment_name" value="{{ deployment.name }}" />

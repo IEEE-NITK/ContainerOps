@@ -6,6 +6,9 @@ from .store import store
 from .store import PORT
 import os
 import docker
+
+# import threading
+
 # Create your views here.
 
 def update_nginx_config(config_file, base_url, conditions):
@@ -41,7 +44,122 @@ def update_nginx_config(config_file, base_url, conditions):
     with open(config_file, "w") as file:
         file.write("\n".join(data))
 
-    
+# def run_in_background(data, base_url):
+#     global PORT
+#     client = docker.from_env()
+
+#     try:
+#         if data['work'] == 'redeploy':
+            
+#             old_id = data['id']
+            
+#             if old_id in store:
+#                 port = store[old_id]
+
+
+#                 old_container = client.containers.get(old_id)
+#                 old_container.stop()
+#                 old_container.remove()
+
+
+#                 new_container = client.containers.run(
+#                     data['image_name'], 
+#                     detach=True, 
+#                     ports={data['image_port']: port}
+#                 )
+
+
+#                 store[new_container.id] = port
+#                 print(f"Redeployed {data['image_name']} on port {port}")
+
+#             else:
+#                 print("Old container not found in store.")
+
+#         else:
+#             new_container = client.containers.run(
+#                 data['image_name'],
+#                 detach=True,
+#                 ports={data['image_port']: PORT}
+#             )
+
+
+#             store[new_container.id] = PORT
+#             PORT += 1
+#             print(f"Deployed new container on port {PORT - 1}")
+
+
+#         threading.Thread(
+#             target=update_nginx_config, 
+#             args=("./test", base_url, store)
+#         ).start()
+
+#     except Exception as e:
+#         print(f"Error in Docker operation: {str(e)}")
+
+
+# @csrf_exempt
+# def webhook(request):
+#     if request.method == 'POST':
+#         print("Webhook called")
+        
+#         try:
+#             data = json.loads(request.body)
+#             base_url = "http://172.25.96.1"
+
+#             threading.Thread(
+#                 target=run_in_background,
+#                 args=(data, base_url)
+#             ).start()
+#             return JsonResponse({"status": "accepted", "message": "Deployment started in the background."}, status=202)
+
+#         except Exception as e:
+#             return JsonResponse({"status": "error", "message": str(e)}, status=500)
+
+#     return JsonResponse({"status": "error", "message": "Invalid request method"}, status=400)
+
+
+
+# def stop_container(request):
+#     if request.method == 'POST':
+#         try:
+#             data = json.loads(request.body)
+#             container_id = data['id']
+            
+#             def stop_in_background():
+#                 client = docker.from_env()
+#                 try:
+#                     if container_id in store:
+#                         # Stop and remove the container
+#                         container = client.containers.get(container_id)
+#                         container.stop()
+#                         container.remove()
+
+#                         # Remove the entry from the store
+#                         del store[container_id]
+
+#                         # Update NGINX config in background
+#                         threading.Thread(
+#                             target=update_nginx_config, 
+#                             args=("./test", "http://172.25.96.1", store)
+#                         ).start()
+
+#                         print(f"Container {container_id} stopped and removed.")
+                    
+#                 except Exception as e:
+#                     print(f"Error stopping container {container_id}: {str(e)}")
+
+#             # Run in background
+#             threading.Thread(target=stop_in_background).start()
+
+#             # Return immediate response
+#             return JsonResponse({"status": "accepted", "message": "Container stop initiated."}, status=202)
+
+#         except Exception as e:
+#             return JsonResponse({"status": "error", "message": str(e)}, status=500)
+
+#     return JsonResponse({"status": "error", "message": "Invalid request method"}, status=400)
+
+
 @csrf_exempt
 def webhook(request):
     global PORT
