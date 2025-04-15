@@ -15,6 +15,7 @@ def update_nginx_config(config_file, base_url, conditions):
         "}",
         "",
         "http {",
+        "    map_hash_bucket_size 128; # Adjust as needed",
         "    map $subdomain $upstream {"
     ]
     
@@ -90,7 +91,7 @@ def webhook(request):
         update_nginx_config("/etc/nginx/nginx.conf","http://127.0.0.1",store)
         update_nginx_config("./test","http://127.0.0.1",store)
         
-        # os.system("sudo systemctl restart nginx")#for locally
+        os.system("sudo systemctl restart nginx")#for locally
         #os.system("docker exec nginx_proxy nginx -s reload")#for docker
         return JsonResponse({"status": "deployed"})
 
@@ -134,3 +135,4 @@ def start_container(request):
         #update the nginx configuration
         update_nginx_config("/etc/nginx/nginx.conf","http://127.0.0.1",store)
         return JsonResponse({"status": "Container Started"})
+

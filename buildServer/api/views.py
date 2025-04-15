@@ -18,6 +18,10 @@ from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 
 
+# Global variable to store container list
+CONTANER_LIST = []
+
+
 
 def login_user(request):
     if request.method == 'POST':
@@ -153,8 +157,10 @@ def run(request):
                 "image_name": image_name,
                 "image_port": image_port,
                 "work":work,
-                "container_id":container.id
+                "container_id":container.id,
+                "deployed_url": image_name+'.'+'localhost',
             }
+            CONTANER_LIST.append(payload)
             api_called = False
             try:
                 webhook_url = "http://localhost:8001/api/webhook/"
@@ -192,3 +198,10 @@ def run(request):
 @login_required
 def fetch_giturl(request):
     return render(request, 'fetch_giturl.html')
+
+def deploy_page(request):
+    return render(request, 'test/deploy.html')
+def list_page(request):
+    return render(request, 'test/list.html', {'container_list': CONTANER_LIST})
+def landing_page(request):
+    return render(request, 'test/landing.html')
