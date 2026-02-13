@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContainerOps</title>
+    <!-- Tailwind CSS CDN (v3.x) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#090909] text-[#e0e0e0]">
+    <!-- Header -->
+    <header class="bg-[#1f1f1f] py-4 px-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-semibold tracking-wide text-white">ContainerOps</h1>
+            <nav>
+                <ul class="flex space-x-8">
+                    <li><a href="/" class="text-gray-400 hover:text-blue-500 transition duration-300">Home</a></li>
+                    <li><a href="/api/logout" class="text-gray-400 hover:text-blue-500 transition duration-300">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto p-8 mt-24">
+        <h2 class="text-3xl font-bold mb-8 text-center text-gray-100">Select a Repository to Deploy</h2>
+
+        <!-- Repository Cards -->
+        <div id="repo-cards" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Repository cards will be dynamically inserted here -->
+        </div>
+
+        <!-- Deployments -->
+        <div>
+            <h2 class="text-2xl font-bold mb-4 text-gray-100">Your Deployments</h2>
+            <ul id="deployment-list" class="space-y-4">
+                <!-- Deployment cards will be dynamically inserted here -->
+            </ul>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#1f1f1f] py-4">
+        <div class="container mx-auto text-center">
+            <p class="text-gray-400">&copy; 2023 ContainerOps. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data for repositories
+        const repositories = [
+            { name: 'user/repo-1', description: 'A sample repository' },
+            { name: 'user/repo-2', description: 'Another sample repository' },
+            { name: 'user/repo-3', description: 'Yet another sample repository' }
+        ];
+
+        // Data for deployments
+        const deployments = [
+            { name: 'Project A', containerId: 'abc123', status: 'Running', url: 'https://project-a.containerops.dev' },
+            { name: 'Project B', containerId: 'def456', status: 'Stopped', url: 'https://project-b.containerops.dev' },
+            { name: 'Project C', containerId: 'ghi789', status: 'Building', url: 'https://project-c.containerops.dev' }
+        ];
+
+        // Function to render repository cards
+        function renderRepoCards() {
+            const repoContainer = document.getElementById('repo-cards');
+            repositories.forEach(repo => {
+                const card = document.createElement('div');
+                card.className = 'bg-[#1a1a1a] rounded-md p-6 shadow-md hover:shadow-xl';
+                card.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-100 mb-2">${repo.name}</h3>
+                    <p class="text-sm text-gray-400 mb-4">${repo.description}</p>
+                    <button class="bg-[#2c2c2c] hover:bg-[#3a3a3a] text-white font-bold py-2 px-4 rounded-md transition duration-300">Deploy</button>
+                `;
+                repoContainer.appendChild(card);
+            });
+        }
+
+        // Function to render deployment cards
+        function renderDeploymentCards() {
+            const deploymentList = document.getElementById('deployment-list');
+            deployments.forEach(deployment => {
+                const card = document.createElement('li');
+                card.className = 'bg-[#1a1a1a] rounded-md p-4 shadow-md hover:shadow-xl';
+                card.innerHTML = `
+                    <h3 class="font-bold text-gray-100">${deployment.name}</h3>
+                    <p class="text-gray-400">Container ID: ${deployment.containerId}</p>
+                    <p class="text-gray-400">Status: ${deployment.status}</p>
+                    <a href="${deployment.url}" class="text-blue-400 hover:underline mb-4" target="_blank">View Logs</a>
+                `;
+                deploymentList.appendChild(card);
+            });
+        }
+
+        // Call the render functions
+        renderRepoCards();
+        renderDeploymentCards();
+    </script>
+</body>
+</html>
