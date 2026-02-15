@@ -4,8 +4,7 @@ events {
 
 http {
    map $subdomain $upstream {
-    611883b794f67e5f82fd7e28ba580f483ac6bdb1bc3b9fde8d683acf61b5331f   http://172.25.96.1:4000;
-    7dc4c894da2f612a6b0b688710bffafde3fb28e2003d151385744f50d2263822   http://172.25.96.1:4001;
+    ad029320d7a6ba413c8b2ec22e62aa8f3628f6d4eae5156250a9da7e345834da   http://172.25.96.1:4000;
     default "";
 }
 

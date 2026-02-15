@@ -11,6 +11,11 @@ from django.contrib.auth.forms import AuthenticationForm
 from .forms import SignupForm
 from .models import User
 from django.views.decorators.csrf import csrf_exempt
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
+
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 
 
 
@@ -110,13 +115,27 @@ def run(request):
                 volumes={"/var/run/docker.sock": {"bind": "/var/run/docker.sock", "mode": "rw"}},
                 privileged=True,
             )
-
+            channel_layer = get_channel_layer()
+            async_to_sync(channel_layer.group_send)(
+                    'run_updates',
+                    {
+                        'type': 'run_data',  # Matches consumer method
+                        'data': "Sending LOGS..."
+                    }
+                )
             # Stream logs
+          
             logs = container.logs(stream=True)
             logs_output = ""
             for log in logs:
                 decoded_log = log.decode("utf-8")
-                logs_output += decoded_log
+                async_to_sync(channel_layer.group_send)(
+                    'run_updates',
+                    {
+                        'type': 'run_data',
+                        'data': decoded_log
+                    }
+                )
         
             container.stop()
             container.remove()
